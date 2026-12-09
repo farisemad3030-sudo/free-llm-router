@@ -1,21 +1,45 @@
-# Priority-ordered list of permanent free-tier LLM APIs
+# Priority-ordered list of permanent free-tier LLM APIs (top-tier coding & reasoning first)
 # Source: https://github.com/mnfst/awesome-free-llm-apis
 #
 # Providers whose API key env var is missing in .env are skipped automatically.
 # Reorder entries to change fallback priority.
 
 providers:
-  - name: groq
-    base_url: https://api.groq.com/openai/v1
-    api_key_env: GROQ_API_KEY
-    model: openai/gpt-oss-120b
+  - name: nvidia-kimi
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    model: moonshotai/kimi-k3.1-pro
     cooldown_seconds: 60
+    timeout_seconds: 60
+    enabled: true
+
+  - name: nvidia-mistral
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    model: mistralai/mistral-large-4-1t-a52b
+    cooldown_seconds: 60
+    timeout_seconds: 60
+    enabled: true
+
+  - name: nvidia
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    model: nvidia/nemotron-3-ultra-550b-a55b
+    cooldown_seconds: 60
+    timeout_seconds: 60
     enabled: true
 
   - name: gemini
     base_url: https://generativelanguage.googleapis.com/v1beta/openai/
     api_key_env: GEMINI_API_KEY
     model: gemini-3.5-flash
+    cooldown_seconds: 60
+    enabled: true
+
+  - name: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-120b
     cooldown_seconds: 60
     enabled: true
 
@@ -26,19 +50,12 @@ providers:
     cooldown_seconds: 60
     enabled: true
 
-  - name: nvidia
-    base_url: https://integrate.api.nvidia.com/v1
-    api_key_env: NVIDIA_API_KEY
-    model: nvidia/nemotron-3-ultra-550b-a55b
+  - name: cohere
+    base_url: https://api.cohere.ai/compatibility/v1
+    api_key_env: COHERE_API_KEY
+    model: command-a-03-2025
     cooldown_seconds: 60
     enabled: true
-
-  - name: runcrate
-    base_url: https://api.runcrate.ai/v1
-    api_key_env: RUNCRATE_API_KEY
-    model: deepseek-ai/DeepSeek-V4.1-Flash
-    cooldown_seconds: 60
-    enabled: false
 
   - name: cloudflare
     base_url: https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1
@@ -49,15 +66,14 @@ providers:
     cooldown_seconds: 60
     enabled: true
 
-  - name: cohere
-    base_url: https://api.cohere.ai/compatibility/v1
-    api_key_env: COHERE_API_KEY
-    model: command-a-03-2025
+  - name: runcrate
+    base_url: https://api.runcrate.ai/v1
+    api_key_env: RUNCRATE_API_KEY
+    model: deepseek-ai/DeepSeek-V4.1-Flash
     cooldown_seconds: 60
-    enabled: true
+    enabled: false
 
-  # Optional zero-key fallback (no API key required; 200 req/hr free pool).
-  # Set enabled: false if you only want to use your own API keys.
+  # Optional zero-key fallback (disabled by default when using your own API keys).
   - name: kilo-free
     base_url: https://api.kilo.ai/api/gateway
     requires_key: false

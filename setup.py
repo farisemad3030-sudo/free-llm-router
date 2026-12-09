@@ -190,8 +190,16 @@ def configure_opencode() -> None:
                 },
                 "models": {
                     "auto": {
-                        "name": "Auto Fallback (All Configured Free Providers)",
+                        "name": "Auto Fallback (Kimi -> Mistral 1T -> Nemotron 550B -> Gemini -> Groq -> OpenRouter)",
                         "limit": {"context": 131072, "output": 32768},
+                    },
+                    "nvidia-kimi": {
+                        "name": "NVIDIA NIM — Kimi K3.1 Pro (Top Coding)",
+                        "limit": {"context": 256000, "output": 65536},
+                    },
+                    "nvidia-mistral": {
+                        "name": "NVIDIA NIM — Mistral Large 4 (1T MoE)",
+                        "limit": {"context": 256000, "output": 65536},
                     },
                     "groq": {
                         "name": "Groq (openai/gpt-oss-120b)",
