@@ -79,7 +79,7 @@ def venv_python() -> Path:
 
 
 def run_uv_sync() -> None:
-    print("\n[1/4] Installing Python dependencies with uv...")
+    print("\n[1/5] Installing Python dependencies with uv...")
     if shutil.which("uv") is None:
         print("  ! 'uv' is not installed yet.")
         if platform.system() == "Windows":
@@ -94,7 +94,7 @@ def run_uv_sync() -> None:
 
 
 def configure_env() -> None:
-    print("\n[2/4] Configuring Free LLM API Keys (.env)...")
+    print("\n[2/5] Configuring Free LLM API Keys (.env)...")
 
     if ENV_PATH.exists():
         ans = input("  .env already exists. Keep existing keys? [Y/n]: ").strip().lower()
@@ -123,7 +123,7 @@ def configure_env() -> None:
 
 
 def configure_antigravity() -> None:
-    print("\n[3/4] Wiring Antigravity MCP Server + Global Skill...")
+    print("\n[3/5] Wiring Antigravity MCP Server + Global Skill...")
     gemini_cfg = Path.home() / ".gemini" / "config"
     gemini_cfg.mkdir(parents=True, exist_ok=True)
 
@@ -171,7 +171,7 @@ def configure_antigravity() -> None:
 
 
 def configure_opencode() -> None:
-    print("\n[4/4] Wiring OpenCode config + 10 efficiency skills...")
+    print("\n[4/5] Wiring OpenCode config + 10 efficiency skills...")
     opencode_dir = Path.home() / ".config" / "opencode"
     opencode_dir.mkdir(parents=True, exist_ok=True)
 
@@ -241,6 +241,23 @@ def configure_opencode() -> None:
         print(f"  OK: Installed {count} OpenCode skills into {dst_skills}")
 
 
+def configure_skills_catalog() -> None:
+    print("\n[5/5] Agentic Awesome Skills Catalog (3,400+ skills -> Desktop/agentic-awesome-skills)...")
+    target = Path.home() / "Desktop" / "agentic-awesome-skills"
+    if (target / "GUIDE.md").exists() and (target / "skills").exists():
+        ans = input(f"  Catalog already exists at {target}. Re-download & rebuild GUIDE.md? [y/N]: ").strip().lower()
+        if ans not in ("y", "yes"):
+            print("  OK: Keeping existing Desktop skills catalog")
+            return
+    else:
+        ans = input("  Download 3,400+ skills from sickn33/agentic-awesome-skills to Desktop & build GUIDE.md? [Y/n]: ").strip().lower()
+        if ans not in ("", "y", "yes"):
+            print("  Skipped. You can run this anytime later with: python scripts/sync_skills.py")
+            return
+
+    subprocess.run([str(venv_python()), str(PROJECT_ROOT / "scripts" / "sync_skills.py")], cwd=PROJECT_ROOT, check=True)
+
+
 def show_status() -> None:
     print("\n--- Provider Status ---")
     py = venv_python()
@@ -249,6 +266,10 @@ def show_status() -> None:
 
 
 def main() -> None:
+    if "--sync-skills" in sys.argv:
+        subprocess.run([str(venv_python()), str(PROJECT_ROOT / "scripts" / "sync_skills.py")], cwd=PROJECT_ROOT, check=True)
+        return
+
     print("============================================================")
     print("  Free LLM Fallback Router — Cross-Platform Setup")
     print(f"  OS: {platform.system()} | Folder: {PROJECT_ROOT}")
@@ -258,6 +279,7 @@ def main() -> None:
     configure_env()
     configure_antigravity()
     configure_opencode()
+    configure_skills_catalog()
     show_status()
 
     print("\n============================================================")

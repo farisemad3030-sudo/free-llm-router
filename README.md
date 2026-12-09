@@ -53,6 +53,7 @@ python setup.py
 2. Show every free provider's signup link and ask you to paste whichever API keys you want into `.env` (or keep an existing `.env`).
 3. Register the `free-llm-workers` MCP server & skill in **Antigravity** (`~/.gemini/config/`).
 4. Configure **OpenCode** (`~/.config/opencode/opencode.json`) and install all 10 efficiency skills.
+5. Optionally download the **3,400+ skills catalog** ([sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills)) to `~/Desktop/agentic-awesome-skills/` and generate `GUIDE.md` (with goal-based lookup, categories, and risk counts) so OpenCode's `local-skill-finder` works out of the box. You can also run `python scripts/sync_skills.py` anytime to refresh it.
 
 ---
 
