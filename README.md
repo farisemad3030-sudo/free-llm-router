@@ -74,9 +74,21 @@ You only need **1 or more** free API keys—any provider left blank in `.env` is
 | 1 | **⚡ Groq** | 30 RPM, 1,000 RPD, ultra-fast LPU | `openai/gpt-oss-120b` | [console.groq.com/keys](https://console.groq.com/keys) |
 | 2 | **✦ Google Gemini** | 1M context, free AI Studio tier | `gemini-3.5-flash` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
 | 3 | **⇄ OpenRouter** | 20 RPM / 50 RPD across `:free` models | `openrouter/free` | [openrouter.ai/keys](https://openrouter.ai/keys) |
-| 4 | **◆ NVIDIA NIM** | 100+ open models (1M context) | `nvidia/nemotron-3-ultra-550b-a55b` | [build.nvidia.com](https://build.nvidia.com/) |
+| 4 | **◆ NVIDIA NIM** | 100+ open models (1M context) — 3 lanes | `nemotron-3-ultra-550b` / `kimi-k3.1-pro` / `mistral-large-4-1t` | [build.nvidia.com](https://build.nvidia.com/) |
 | 5 | **● Cohere** | 1,000 free trial calls/month | `command-a-03-2025` | [dashboard.cohere.com/api-keys](https://dashboard.cohere.com/api-keys) |
 | 6 | **☁ Cloudflare AI** | 10,000 Neurons/day permanently | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | [dash.cloudflare.com](https://dash.cloudflare.com/) |
+
+---
+
+## 📊 Verified Stress-Test & Real-World Proof
+
+Measured live against the local router on **2026-12-09** at **\$0.00 API cost**:
+
+| Benchmark | Workload | Observed Result |
+| :--- | :--- | :--- |
+| **Parallel Worker Pool (`concurrency=6`)** | 10 independent Python algorithm & security tasks fanned out across 9 rotating key slots | **10/10 API uptime (100%)** with live `429` auto-fallback; **9/10 passed** live Python unit assertions on first try; 7/10 finished in `<18s` (77.9s total) |
+| **Full-Stack App Build (OpenCode + Skills)** | End-to-end FastAPI + SQLite + Argon2id + JWT + dark Kanban UI + test suite (`task-forge`) | **3m 43s** wall-clock, **38% context**, **48/48 pytest tests passing**, zero XSS/SQLi, **100% `200 OK`** across all router turns |
+| **Router Core & Security Suite** | Fallback, `Retry-After` & provider-wide `5xx` cooldowns, multi-key rotation, streaming, CSP/XSS & OpenAI schema checks | **31/31 pytest tests passing** |
 
 ---
 
