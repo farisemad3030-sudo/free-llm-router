@@ -212,8 +212,19 @@ class FreeLLMRouter:
             cooldown = max(cooldown, 600.0)
 
         with self._lock:
-            self._cooldown_until[slot.slot_id] = time.monotonic() + cooldown
-            self._last_error[slot.slot_id] = f"{type(exc).__name__}: {exc}"
+            # Server-side 5xx outages affect the whole provider, not just one key
+            is_server_outage = (
+                isinstance(exc, APIStatusError)
+                and getattr(exc, "status_code", 0) >= 500
+            )
+            if is_server_outage and slot.total_keys > 1:
+                for idx in range(slot.total_keys):
+                    sid = f"{slot.provider.name}#{idx + 1}"
+                    self._cooldown_until[sid] = time.monotonic() + cooldown
+                    self._last_error[sid] = f"{type(exc).__name__}: {exc}"
+            else:
+                self._cooldown_until[slot.slot_id] = time.monotonic() + cooldown
+                self._last_error[slot.slot_id] = f"{type(exc).__name__}: {exc}"
         logger.warning(
             "Provider slot '%s' failed (%s). Cooling down for %.0fs.",
             slot.slot_id,
@@ -308,8 +319,11 @@ class FreeLLMRouter:
         candidates = self._select_candidate_slots(provider_name, slot_offset=slot_offset)
         errors: list[tuple[str, str]] = []
         attempts: list[str] = []
+        outage_providers: set[str] = set()
 
         for slot in candidates:
+            if slot.provider.name in outage_providers:
+                continue
             client = self._get_client(slot)
             model = model_override or slot.provider.model
             attempts.append(slot.slot_id)
@@ -339,9 +353,13 @@ class FreeLLMRouter:
                 APIStatusError,
             ) as exc:
                 self._mark_cooldown(slot, exc)
+                if isinstance(exc, APIStatusError) and getattr(exc, "status_code", 0) >= 500:
+                    outage_providers.add(slot.provider.name)
                 errors.append((slot.slot_id, f"{type(exc).__name__}: {exc}"))
             except Exception as exc:
                 self._mark_cooldown(slot, exc)
+                if isinstance(exc, APIStatusError) and getattr(exc, "status_code", 0) >= 500:
+                    outage_providers.add(slot.provider.name)
                 errors.append((slot.slot_id, f"{type(exc).__name__}: {exc}"))
 
         raise AllProvidersFailedError(errors)
@@ -358,8 +376,11 @@ class FreeLLMRouter:
         kwargs.pop("stream", None)
         candidates = self._select_candidate_slots(provider_name)
         errors: list[tuple[str, str]] = []
+        outage_providers: set[str] = set()
 
         for slot in candidates:
+            if slot.provider.name in outage_providers:
+                continue
             client = self._get_client(slot)
             model = model_override or slot.provider.model
             try:
@@ -389,9 +410,13 @@ class FreeLLMRouter:
                 APIStatusError,
             ) as exc:
                 self._mark_cooldown(slot, exc)
+                if isinstance(exc, APIStatusError) and getattr(exc, "status_code", 0) >= 500:
+                    outage_providers.add(slot.provider.name)
                 errors.append((slot.slot_id, f"{type(exc).__name__}: {exc}"))
             except Exception as exc:
                 self._mark_cooldown(slot, exc)
+                if isinstance(exc, APIStatusError) and getattr(exc, "status_code", 0) >= 500:
+                    outage_providers.add(slot.provider.name)
                 errors.append((slot.slot_id, f"{type(exc).__name__}: {exc}"))
 
         raise AllProvidersFailedError(errors)

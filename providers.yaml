@@ -1,10 +1,39 @@
-# Priority-ordered list of permanent free-tier LLM APIs (top-tier coding & reasoning first)
+# Priority-ordered list of permanent free-tier LLM APIs (fast & reliable first; heavy reasoning models also selectable directly)
 # Source: https://github.com/mnfst/awesome-free-llm-apis
 #
 # Providers whose API key env var is missing in .env are skipped automatically.
 # Reorder entries to change fallback priority.
 
 providers:
+  - name: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-120b
+    cooldown_seconds: 60
+    enabled: true
+
+  - name: gemini
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key_env: GEMINI_API_KEY
+    model: gemini-3.5-flash
+    cooldown_seconds: 60
+    enabled: true
+
+  - name: openrouter
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    model: openrouter/free
+    cooldown_seconds: 60
+    enabled: true
+
+  - name: nvidia
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    model: nvidia/nemotron-3-ultra-550b-a55b
+    cooldown_seconds: 60
+    timeout_seconds: 60
+    enabled: true
+
   - name: nvidia-kimi
     base_url: https://integrate.api.nvidia.com/v1
     api_key_env: NVIDIA_API_KEY
@@ -19,35 +48,6 @@ providers:
     model: mistralai/mistral-large-4-1t-a52b
     cooldown_seconds: 60
     timeout_seconds: 60
-    enabled: true
-
-  - name: nvidia
-    base_url: https://integrate.api.nvidia.com/v1
-    api_key_env: NVIDIA_API_KEY
-    model: nvidia/nemotron-3-ultra-550b-a55b
-    cooldown_seconds: 60
-    timeout_seconds: 60
-    enabled: true
-
-  - name: gemini
-    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
-    api_key_env: GEMINI_API_KEY
-    model: gemini-3.5-flash
-    cooldown_seconds: 60
-    enabled: true
-
-  - name: groq
-    base_url: https://api.groq.com/openai/v1
-    api_key_env: GROQ_API_KEY
-    model: openai/gpt-oss-120b
-    cooldown_seconds: 60
-    enabled: true
-
-  - name: openrouter
-    base_url: https://openrouter.ai/api/v1
-    api_key_env: OPENROUTER_API_KEY
-    model: openrouter/free
-    cooldown_seconds: 60
     enabled: true
 
   - name: cohere
