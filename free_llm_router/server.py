@@ -70,34 +70,43 @@ def _resolve_auth_token() -> str | None:
 class ChatMessage(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    role: Literal["system", "user", "assistant", "tool", "function"]
-    content: str | list[Any] = Field(..., min_length=0, max_length=100_000)
+    role: Literal["system", "developer", "user", "assistant", "tool", "function"]
+    content: str | list[Any] | None = Field(default=None)
     name: str | None = Field(default=None, max_length=256)
+    tool_calls: list[dict[str, Any]] | None = Field(default=None, max_length=128)
+    tool_call_id: str | None = Field(default=None, max_length=256)
+    function_call: dict[str, Any] | None = None
+    reasoning_content: str | None = None
 
     @field_validator("content", mode="after")
     @classmethod
     def _check_content(cls, value: Any) -> Any:
+        if value is None:
+            return value
         if isinstance(value, str):
+            if len(value) > 500_000:
+                raise ValueError("content exceeds limit")
             return value
         if isinstance(value, list):
-            if len(value) > 32:
+            if len(value) > 64:
                 raise ValueError("content parts exceed limit")
             for part in value:
                 if not isinstance(part, dict):
                     raise ValueError("content parts must be objects")
                 encoded = json.dumps(part, separators=(",", ":"), ensure_ascii=False)
-                if len(encoded) > 50_000:
+                if len(encoded) > 100_000:
                     raise ValueError("content part too large")
             return value
-        raise ValueError("content must be a string or list of parts")
+        raise ValueError("content must be a string, list of parts, or null")
 
 
 class ChatCompletionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     model: str = Field(default="auto", min_length=1, max_length=256)
-    messages: list[ChatMessage] = Field(..., min_length=1, max_length=256)
+    messages: list[ChatMessage] = Field(..., min_length=1, max_length=512)
     stream: bool = False
+    stream_options: dict[str, Any] | None = None
     temperature: float | None = Field(default=None, ge=0, le=2)
     top_p: float | None = Field(default=None, ge=0, le=1)
     max_tokens: int | None = Field(default=None, ge=1, le=200_000)
@@ -108,6 +117,16 @@ class ChatCompletionRequest(BaseModel):
     response_format: dict[str, Any] | None = Field(default=None, max_length=16)
     tools: list[dict[str, Any]] | None = Field(default=None, max_length=128)
     tool_choice: str | dict[str, Any] | None = None
+    parallel_tool_calls: bool | None = None
+    reasoning_effort: str | None = Field(default=None, max_length=32)
+    seed: int | None = None
+    user: str | None = Field(default=None, max_length=256)
+    n: int | None = Field(default=None, ge=1, le=8)
+    logprobs: bool | None = None
+    top_logprobs: int | None = Field(default=None, ge=0, le=20)
+    metadata: dict[str, Any] | None = None
+    store: bool | None = None
+    service_tier: str | None = Field(default=None, max_length=64)
 
     @field_validator("stop", mode="before")
     @classmethod
@@ -121,8 +140,10 @@ class ChatCompletionRequest(BaseModel):
         return value
 
     def provider_kwargs(self) -> dict[str, Any]:
-        data = self.model_dump(exclude_none=True, exclude={"model", "messages", "stream"})
-        return data
+        return self.model_dump(
+            exclude_none=True,
+            exclude={"model", "messages", "stream", "stream_options", "metadata", "store", "service_tier"},
+        )
 
     def upstream_messages(self) -> list[dict[str, Any]]:
         return [m.model_dump(exclude_none=True) for m in self.messages]
