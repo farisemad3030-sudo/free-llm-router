@@ -118,3 +118,26 @@ def test_ui_has_no_dynamic_innerhtml(client: TestClient) -> None:
     html = client.get("/").text
     assert "innerHTML" not in html.split("servedBy")[1].split("catch")[0] if "servedBy" in html else True
     assert 'nonce="' in html
+
+
+def test_opencode_multiturn_tool_payload_accepted(client: TestClient) -> None:
+    payload = {
+        "model": "auto",
+        "stream": False,
+        "stream_options": {"include_usage": True},
+        "reasoning_effort": "medium",
+        "messages": [
+            {"role": "developer", "content": "You are a coding assistant.", "cache_control": {"type": "ephemeral"}},
+            {"role": "user", "content": "List files"},
+            {
+                "role": "assistant",
+                "content": None,
+                "reasoning": "Need to list files",
+                "reasoning_details": [{"type": "text", "text": "thinking"}],
+                "tool_calls": [{"id": "call_1", "type": "function", "function": {"name": "ls", "arguments": "{}"}}],
+            },
+            {"role": "tool", "tool_call_id": "call_1", "content": "README.md"},
+        ],
+    }
+    resp = client.post("/v1/chat/completions", json=payload)
+    assert resp.status_code == 200

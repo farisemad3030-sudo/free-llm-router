@@ -68,7 +68,7 @@ def _resolve_auth_token() -> str | None:
 
 
 class ChatMessage(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     role: Literal["system", "developer", "user", "assistant", "tool", "function"]
     content: str | list[Any] | None = Field(default=None)
@@ -76,7 +76,6 @@ class ChatMessage(BaseModel):
     tool_calls: list[dict[str, Any]] | None = Field(default=None, max_length=128)
     tool_call_id: str | None = Field(default=None, max_length=256)
     function_call: dict[str, Any] | None = None
-    reasoning_content: str | None = None
 
     @field_validator("content", mode="after")
     @classmethod
@@ -127,6 +126,20 @@ class ChatCompletionRequest(BaseModel):
     metadata: dict[str, Any] | None = None
     store: bool | None = None
     service_tier: str | None = Field(default=None, max_length=64)
+    include_reasoning: bool | None = None
+    reasoning: dict[str, Any] | str | None = None
+    thinking: dict[str, Any] | None = None
+    prompt_cache_key: str | None = Field(default=None, max_length=256)
+    modalities: list[str] | None = None
+    prediction: dict[str, Any] | None = None
+    web_search_options: dict[str, Any] | None = None
+    logit_bias: dict[str, float] | None = None
+    audio: dict[str, Any] | None = None
+    functions: list[dict[str, Any]] | None = None
+    function_call: str | dict[str, Any] | None = None
+    top_k: int | None = None
+    min_p: float | None = None
+    repetition_penalty: float | None = None
 
     @field_validator("stop", mode="before")
     @classmethod
@@ -142,7 +155,27 @@ class ChatCompletionRequest(BaseModel):
     def provider_kwargs(self) -> dict[str, Any]:
         return self.model_dump(
             exclude_none=True,
-            exclude={"model", "messages", "stream", "stream_options", "metadata", "store", "service_tier"},
+            exclude={
+                "model",
+                "messages",
+                "stream",
+                "stream_options",
+                "metadata",
+                "store",
+                "service_tier",
+                "include_reasoning",
+                "reasoning",
+                "thinking",
+                "prompt_cache_key",
+                "modalities",
+                "prediction",
+                "web_search_options",
+                "logit_bias",
+                "audio",
+                "top_k",
+                "min_p",
+                "repetition_penalty",
+            },
         )
 
     def upstream_messages(self) -> list[dict[str, Any]]:
@@ -287,7 +320,7 @@ def create_app(router: FreeLLMRouter | None = None) -> FastAPI:
         for err in exc.errors():
             loc = ".".join(str(p) for p in err.get("loc", ()))
             errors.append({"field": loc, "message": "Invalid value"})
-        logger.info("validation_error", extra={"event": "validation_error", "fields": [e["field"] for e in errors]})
+        logger.warning("validation_error fields=%s", [e["field"] for e in errors])
         return JSONResponse(status_code=422, content={"detail": "Invalid request parameters.", "errors": errors})
 
     @app.exception_handler(RateLimitExceeded)
